@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSIC SYNC API FRONTEND</title>
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .hideme {
+            display: none;
+        }
+
+        #outputSect {
+            white-space: pre-line;
+            /* this is so that \r\n in textContent works when appending to section. */
+        }
+
+        #errorSect * {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>MUSIC SYNC API</h1>
+        <p>
+            This page acts as the front-end of an API used to sync music and lyric files (.mp3, .flac, or .lrc) between
+            a
+            local device (like your computer) and a remote device (like an mp3 player).
+        </p>
+        <p>
+            Enter the path to your music directory on this device in <code>Local Dir</code> and the path to the mp3
+            player in <code>Remote Dir</code>.
+            Press the <code>COMPARE</code> button to compare files in each location, then press the <code>SYNC</code>
+            button to sync the files.
+        </p>
+
+        <form id="myForm">
+            <label for="rootOneInput">Local Dir </label><br>
+            <input id="rootOneInput" type="text">
+            <button class="hideme" id="getRootOneBtn" type="button">Get From Path One</button>
+            <br>
+            <label for="rootTwoInput">Remote Dir </label><br>
+            <input id="rootTwoInput" type="text">
+            <button class="hideme" id="getRootTwoBtn" type="button">Get From Path Two</button>
+            <br>
+            <button id="compareBtn" type="button">Compare</button>
+            <br>
+            <button id="syncBtn" type="button">Sync</button>
+        </form>
+
+        <section id="errorSect"></section>
+        <section id="outputSect"></section>
+    </main>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
