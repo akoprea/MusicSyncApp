@@ -50,127 +50,143 @@ Checks if the app is running.
 Returns `{"message":"The app is running."}` if it is running.  
 
 ### `GET http://127.0.0.1:9949/get-songs?path={file/path/to/songs}`  
-Returns JSON object of files in the specified path.  
-Resonse should look like:  
-```json
+Returns a JSON object containing information about the files in the specified path.  
+**Example response:**  
+```jsonc
 {
     "counts": {
-        ".flac": <int>,
-        ".lrc": <int>,
-        ".mp3": <int>,
-        "total": <int>
+        ".flac": 10,
+        ".lrc": 5,
+        ".mp3": 20,
+        "total": 30
     },
     "files": {
         "<file hash as ID>": {
             "file.md5": "<md5 hash>",
             "file.path": "<path of song>",
-            "file.size": <size in bytes>,
+            "file.size": 123456,
             "song.album": "<album>",
             "song.artist": "<artist>",
-            "song.disc": <disc number>,
+            "song.disc": 1,
             "song.genre": "<genre>",
-            "song.is_lossless": <boolean>,
+            "song.is_lossless": true,
             "song.title": "<title>",
-            "song.track": <track number>
-        },
-        "...": "... same structure for other songs ..."
+            "song.track": 1
+        }
+        // Additional songs follow the same structure.
     }
-} 
+}
 ```
 
 ### `POST http://127.0.0.1:9949/compare`  
-Pass JSON objects of files to compare.  
-Message body should look like:  
-```json
+Accepts JSON objects containing file information from two devices for comparison.  
+**Example request body:**  
+```jsonc
 {
-    "local":{
+    "local": {
         "<file hash as ID>": {
             "file.md5": "<md5 hash>",
             "file.path": "<path of song>",
-            "file.size": <size in bytes>,
+            "file.size": 123456,
             "song.album": "<album>",
             "song.artist": "<artist>",
-            "song.disc": <disc number>,
+            "song.disc": 1,
             "song.genre": "<genre>",
-            "song.is_lossless": <boolean>,
+            "song.is_lossless": true,
             "song.title": "<title>",
-            "song.track": <track number>
-        },
-        "...": "... same structure for other songs ..."
-    }, 
-    "remote":{
+            "song.track": 1
+        }
+        // Additional local songs follow the same structure.
+    },
+    "remote": {
         "<file hash as ID>": {
             "file.md5": "<md5 hash>",
             "file.path": "<path of song>",
-            "file.size": <size in bytes>,
+            "file.size": 123456,
             "song.album": "<album>",
             "song.artist": "<artist>",
-            "song.disc": <disc number>,
+            "song.disc": 1,
             "song.genre": "<genre>",
-            "song.is_lossless": <boolean>,
+            "song.is_lossless": true,
             "song.title": "<title>",
-            "song.track": <track number>
-        },
-        "...": "... same structure for other songs ..."
+            "song.track": 1
+        }
+        // Additional remote songs follow the same structure.
     }
+}
 ```  
-Response should look like:  
-```json
+**Example response:**  
+```jsonc
 {
     "counts": {
-        "local_only": <int>,
-        "local_total": <int>,
-        "remote_only": <int>,
-        "remote_total": <int>,
-        "shared": <int>
+        "local_only": 5,
+        "local_total": 20,
+        "remote_only": 3,
+        "remote_total": 18,
+        "shared": 15
     },
     "songs": {
         "local_only": [
             {
                 "file.md5": "<md5 hash>",
                 "file.path": "<file path>",
-                "file.size": <file size in bytes>
-            },
-            ...<file objects like before, but NOT keyed by their hash>...
+                "file.size": 123456
+            }
+            // Additional local-only files follow the same structure.
         ],
         "remote_only": [
-            ...<file objects like before, but NOT keyed by their hash>...
+            {
+                "file.md5": "<md5 hash>",
+                "file.path": "<file path>",
+                "file.size": 123456
+            }
+            // Additional remote-only files follow the same structure.
         ]
     }
 }
 ```
 
-### `POST http://127.0.0.1:9949/sync`
-Pass JSON object of files to sync between devices.  
-Message body should look like:  
-```json
+### `POST http://127.0.0.1:9949/sync`  
+Accepts a JSON object containing the files to synchronize between devices.  
+**Example request body:**  
+```jsonc
 {
     "local_only": [
         {
             "file.md5": "<md5 hash>",
             "file.path": "<file path>",
-            "file.size": <file size in bytes>
-        },
-        ...<file objects like before, but NOT keyed by their hash>...
+            "file.size": 123456
+        }
+        // Additional local-only files follow the same structure.
     ],
     "remote_only": [
-        ...<file objects like before, but NOT keyed by their hash>...
-    ], 
-    "local_root":"<path to files on local>",
-    "remote_root":"<path to files on remote"
+        {
+            "file.md5": "<md5 hash>",
+            "file.path": "<file path>",
+            "file.size": 123456
+        }
+        // Additional remote-only files follow the same structure.
+    ],
+    "local_root": "<path to files on local>",
+    "remote_root": "<path to files on remote>"
 }
 ```  
-Response should look like:  
-`{"failed":{<dict of file paths. key is source path, and value is destination path>},"time":"<elapsed time of sync>"}`
+**Example response:**  
+```jsonc
+{
+    "failed": {
+        "<source file path>": "<destination file path>"
+    },
+    "time": 1.25
+}
+```
 
 
 ## License
-
-<a href="https://github.com/akoprea/MusicSyncApp">Music Sync App</a> © 2026 by <a href="https://github.com/akoprea">Zac C (Akoprea)</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">  
+![License Button](https://licensebuttons.net/l/by-nc-sa/3.0/88x31.png)  
+<a href="https://github.com/akoprea/MusicSyncApp">Music Sync App</a> © 2026 by <a href="https://github.com/akoprea">Zac C (Akoprea)</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>  
 
 <!-- A copy of the License can be found [here](LICENSE).   -->
-
-![License Button](https://licensebuttons.net/l/by-nc-sa/3.0/88x31.png)
 
 
 ## Attributions and Contributions
