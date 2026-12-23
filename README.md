@@ -23,11 +23,12 @@ Allows a user to sync music and lyrics (.mp3, .flac, .lrc) between their compute
 
 ## Installation and Use
 1. Clone this repository to the destination of your choice:  
-    `$ git clone <the.project/url>`
+    `$ git clone https://github.com/akoprea/MusicSyncApp`
 1. Change directory into the project:  
    `$ cd MusicSyncApp/`  
 1. OPTIONALLY: Create and activate a Python Virtual Environment (venv):  
-    `$ python -m venv .venv` (or whatever name you want) and `$ source .venv/bin/activate`  
+    `$ python -m venv .venv` (or whatever name you want), and  
+    `$ source .venv/bin/activate`
 1. Install dependencies with pip:  
     `$ pip install -r requirements.txt`  
 
