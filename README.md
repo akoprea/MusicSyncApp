@@ -185,6 +185,15 @@ Accepts a JSON object containing the files to synchronize between devices.
 }
 ```
 
+### `GET http://127.0.0.1:9949/shutdown`  
+Stops the app.  
+**Example response:**  
+```jsonc
+{
+    "message": "The app is shutting down."
+}
+```
+
 
 ## License
 ![License Button](https://licensebuttons.net/l/by-nc-sa/3.0/88x31.png)  

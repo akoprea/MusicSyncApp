@@ -55,7 +55,7 @@ def api_shutdown():
     print(app.send_static_file('style.css'))
 
     return jsonify({
-        'message': 'App is shutting down.'
+        'message': 'The app is shutting down.'
     }), 200 # this message may not have time to reach the browser before the app terminates
 
 @app.route("/get-songs", methods=['GET'])
