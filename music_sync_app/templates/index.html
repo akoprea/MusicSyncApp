@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MUSIC SYNC API FRONTEND</title>
 
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" 
+        href="{{ url_for('static', filename='style.css') }}">
 
     <style>
         .hideme {
@@ -56,8 +56,15 @@
 
         <section id="errorSect"></section>
         <section id="outputSect"></section>
+
+        <button id="killBtn" type="button" class="importantBtn">Kill App</button>
+
     </main>
-    
+
+    <footer>
+        <a target="_blank" href="https://github.com/akoprea/"><img src="https://img.shields.io/badge/Zac C-030303?style=for-the-badge&logo=github&logoColor=white" alt="Akoprea GitHub"></a>
+    </footer>
+
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 

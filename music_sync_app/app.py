@@ -27,18 +27,25 @@ def api_ping():
 @app.route("/get-songs", methods=['GET'])
 def api_get_song_data():
     initCache()
-    root = request.args.get("path") # <URL>?path=<file_path>
+
+    root = request.args.get("path")
+
+    if not root or not Path(root).is_dir():
+        return jsonify({
+            'error': 'The supplied path is not a valid directory.',
+            'path': root
+        }), 400
+
+    paths_arr, counts = getFilePathsInRoot(root)
+
     obj = {
-        'counts': {}, 
+        'counts': counts,
         'files': {}
-        }
-    if root: 
-        paths_arr, counts = getFilePathsInRoot(root)
-        for path in paths_arr: 
-            data = getFileInfo(path)
-            obj['files'][data['file.md5']] = data   # id each file by it's hash
-            # print(datetime.datetime.now(), data['file.md5'])
-        obj['counts'] = counts
+    }
+
+    for path in paths_arr:
+        data = getFileInfo(path)
+        obj['files'][data['file.md5']] = data
     
     return jsonify(obj), 200
 

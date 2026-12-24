@@ -1,4 +1,8 @@
-/* General page styling */ /* This was AI Generated */
+
+/* =========================
+   General page styling
+========================= */
+
 * {
     box-sizing: border-box;
 }
@@ -9,9 +13,13 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     background-color: #f7f5f0;
     color: #333;
+    line-height: 1.5;
 }
 
-/* Header */
+/* =========================
+   Header
+========================= */
+
 header {
     text-align: center;
     margin-bottom: 30px;
@@ -20,24 +28,23 @@ header {
 header h1 {
     color: #476b50;
     font-size: 2.2rem;
-    margin-bottom: 10px;
+    margin: 0 0 10px;
 }
 
-/* Main content */
+/* =========================
+   Main content
+========================= */
+
 main {
     max-width: 1100px;
     margin: 0 auto;
+    width: 100%;
 }
 
-/* Side-by-side layout */
-.sidebyside {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
-    align-items: start;
-}
+/* =========================
+   Sections / Cards
+========================= */
 
-/* Sections / cards */
 section {
     background-color: white;
     padding: 25px;
@@ -46,13 +53,19 @@ section {
     margin-bottom: 25px;
 }
 
-section h2 {
-    color: #476b50;
-    margin-top: 0;
-    margin-bottom: 20px;
+section:empty {
+    display: none;
 }
 
-/* Form labels */
+section h2 {
+    color: #476b50;
+    margin: 0 0 20px;
+}
+
+/* =========================
+   Form labels
+========================= */
+
 label {
     display: inline-block;
     margin: 10px 0 6px;
@@ -60,7 +73,10 @@ label {
     font-size: 0.9rem;
 }
 
-/* Form inputs */
+/* =========================
+   Form inputs
+========================= */
+
 input {
     width: 100%;
     padding: 11px 12px;
@@ -79,11 +95,15 @@ input:focus {
     background-color: white;
 }
 
-/* Buttons */
+/* =========================
+   Buttons
+========================= */
+
 button {
-    width: 100%;
+    width: auto;
+    min-width: 120px;
     padding: 12px 16px;
-    margin: 5px; 
+    margin: 5px;
     border: none;
     border-radius: 7px;
     background-color: #547e5c;
@@ -94,20 +114,47 @@ button {
     transition: background-color 0.2s, transform 0.2s;
 }
 
-button:hover {
+button:hover:not(:disabled) {
     background-color: #3e6346;
     transform: translateY(-1px);
 }
 
-button:active {
+button:active:not(:disabled) {
     transform: translateY(0);
 }
+
 button:disabled {
-	background-color:gray; 
-	transform: none; 
+    background-color: gray;
+    cursor: not-allowed;
+    transform: none;
 }
 
-/* Responsive layout */
+/* Special button */
+
+.importantBtn {
+    background-color: #f3820a;
+}
+.importantBtn:hover:not(:disabled) {
+    background-color: #e46600fd;
+}
+
+/* =========================
+   Footer
+========================= */
+
+footer {
+    position: fixed;
+    bottom: 0;
+    left: auto;
+    width: 100%;
+    color: white;
+    text-align: left;
+}
+
+/* =========================
+   Responsive layout
+========================= */
+
 @media (max-width: 700px) {
     body {
         padding: 15px;
@@ -120,5 +167,9 @@ button:disabled {
     section {
         padding: 20px;
     }
-}
 
+    button {
+        width: 100%;
+        margin: 5px 0;
+    }
+}

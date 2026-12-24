@@ -14,7 +14,7 @@ async function pingApp() {
     try {
         const pingResponse = await fetch(`http://127.0.0.1:${appPort}/ping`);
         if (!pingResponse.ok) {
-            throw new Error('HTTP error: ' + response.status);
+            throw new Error('HTTP error: ' + pingResponse.status);
         } else {
             console.log('App is running!');
         }
@@ -33,9 +33,6 @@ pingApp();
 // elements
 let compareBtn = document.getElementById('compareBtn');
 let syncBtn = document.getElementById('syncBtn');
-
-let rootOneInput = document.getElementById('rootOneInput');
-let getRootOneBtn = document.getElementById('getRootOneBtn');
 
 let rootTwoInput = document.getElementById('rootTwoInput');
 let getRootTwoBtn = document.getElementById('getRootTwoBtn');
@@ -61,14 +58,36 @@ async function getSongs(rootInput, rootDataName) {
         // this is a promise
         const response = await fetch(`http://127.0.0.1:${appPort}/get-songs?path=` +
             encodeURIComponent(rootInput.value));
-        if (!response.ok) {
+        
+        // console.log('Root type:', rootDataName);
+        // console.log('Requested path:', rootInput.value);
+        // console.log('HTTP status:', response.status);
+        // console.log('HTTP OK:', response.ok);
+        
+        // show error and stop if no data returned
+        removeAllChildren(outputSect);
+        console.log(response);
+        if ((response.status == 400 ) && (rootDataName === 'local')) {
+            console.log('no data returned for local. probably wrong path.');
+            removeAllChildren(errorSect);
+            putTextInParent(errorSect, 'Path given in Local Dir may not be valid. ');
+            return false;
+        }
+        if ((response.status == 400 ) && (rootDataName === 'remote')) {
+            console.log('no data returned for remote. probably wrong path.');
+            removeAllChildren(errorSect);
+            putTextInParent(errorSect, 'Path given in Remote Dir may not be valid. ');
+            return false; 
+        }
+        if (!response.ok) {  // throw early because something went wrong
+            console.warn('something went wrong in getSongs method.');
             throw new Error('HTTP error: ' + response.status);
         }
 
         const data = await response.json();
 
         // Save returned data to the appropriate variable
-        if (rootDataName === 'one') {
+        if (rootDataName === 'local') {
             localData = data;
         } else { // assume it's remote
             remoteData = data;
@@ -89,6 +108,9 @@ async function getSongs(rootInput, rootDataName) {
         }
         console.table(data.files);
 
+        removeAllChildren(errorSect); 
+        return true; 
+
     } catch (error) {
         console.error('Error fetching songs:', error);
         outputSect.textContent = 'Failed to fetch songs: ' + error.message;
@@ -101,8 +123,18 @@ async function compareRoots() {
     readyForSync = false;
     syncBtn.setAttribute("disabled", "disabled"); // disable sync button
     // get data from roots
-    await getSongs(rootOneInput, 'one');
-    await getSongs(rootTwoInput, 'two');
+    console.info('about to getsongs from local'); 
+    if (!await getSongs(rootOneInput, 'local') ) {
+        console.warn('exiting compareRoots method early.'); 
+        return false; 
+    }
+    console.info('done getting song from local'); 
+    console.info('about to getsongs from remote'); 
+    if (!await getSongs(rootTwoInput, 'remote') ) {
+        console.warn('exiting compareRoots method early.'); 
+        return false; 
+    }
+    console.info('done getting song from remote'); 
 
     function formatBytes(bytes, decimals = 2) {
         // from l2aelba at https://stackoverflow.com/a/18650828 
@@ -285,17 +317,21 @@ async function syncDevices() {
 
 
 
-getRootOneBtn.addEventListener('click', () => {
-    pingApp();
-    getSongs(rootOneInput, 'one');
-});
-
-getRootTwoBtn.addEventListener('click', () => {
-    pingApp();
-    getSongs(rootTwoInput, 'two');
-});
-
 compareBtn.addEventListener('click', () => {
+    // check if either input is empty -> return early
+    if ((rootOneInput.value == null || rootOneInput.value == "") || (rootTwoInput.value == null || rootTwoInput.value == "")) {
+        removeAllChildren(errorSect);
+        putTextInParent(errorSect, "'Local Dir' and 'Remote Dir' fields must be filled.");
+        return false;
+    }
+
+    // check if inputs are the same -> return early
+    if (rootOneInput.value == rootTwoInput.value) {
+        removeAllChildren(errorSect);
+        putTextInParent(errorSect, "'Local Dir' and 'Remote Dir' can not be the same.");
+        return false;
+    }
+
     // COMPARE FILES
     pingApp();
     compareRoots();
