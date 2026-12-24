@@ -18,6 +18,7 @@ Allows a user to sync music and lyrics (.mp3, .flac, .lrc) between their compute
 - CSS for web page. 
 - Implementing the SQLite3 database in the Python script. 
 - Code for opening/reading a file when calculating hash. 
+- Helping with threading for shutting down app. 
 - General troubleshooting. 
 
 

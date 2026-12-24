@@ -33,6 +33,7 @@ pingApp();
 // elements
 let compareBtn = document.getElementById('compareBtn');
 let syncBtn = document.getElementById('syncBtn');
+let shutdownBtn = document.getElementById('shutdownBtn'); 
 
 let rootTwoInput = document.getElementById('rootTwoInput');
 let getRootTwoBtn = document.getElementById('getRootTwoBtn');
@@ -58,26 +59,26 @@ async function getSongs(rootInput, rootDataName) {
         // this is a promise
         const response = await fetch(`http://127.0.0.1:${appPort}/get-songs?path=` +
             encodeURIComponent(rootInput.value));
-        
+
         // console.log('Root type:', rootDataName);
         // console.log('Requested path:', rootInput.value);
         // console.log('HTTP status:', response.status);
         // console.log('HTTP OK:', response.ok);
-        
+
         // show error and stop if no data returned
         removeAllChildren(outputSect);
         console.log(response);
-        if ((response.status == 400 ) && (rootDataName === 'local')) {
+        if ((response.status == 400) && (rootDataName === 'local')) {
             console.log('no data returned for local. probably wrong path.');
             removeAllChildren(errorSect);
             putTextInParent(errorSect, 'Path given in Local Dir may not be valid. ');
             return false;
         }
-        if ((response.status == 400 ) && (rootDataName === 'remote')) {
+        if ((response.status == 400) && (rootDataName === 'remote')) {
             console.log('no data returned for remote. probably wrong path.');
             removeAllChildren(errorSect);
             putTextInParent(errorSect, 'Path given in Remote Dir may not be valid. ');
-            return false; 
+            return false;
         }
         if (!response.ok) {  // throw early because something went wrong
             console.warn('something went wrong in getSongs method.');
@@ -108,8 +109,8 @@ async function getSongs(rootInput, rootDataName) {
         }
         console.table(data.files);
 
-        removeAllChildren(errorSect); 
-        return true; 
+        removeAllChildren(errorSect);
+        return true;
 
     } catch (error) {
         console.error('Error fetching songs:', error);
@@ -123,18 +124,18 @@ async function compareRoots() {
     readyForSync = false;
     syncBtn.setAttribute("disabled", "disabled"); // disable sync button
     // get data from roots
-    console.info('about to getsongs from local'); 
-    if (!await getSongs(rootOneInput, 'local') ) {
-        console.warn('exiting compareRoots method early.'); 
-        return false; 
+    console.info('about to getsongs from local');
+    if (!await getSongs(rootOneInput, 'local')) {
+        console.warn('exiting compareRoots method early.');
+        return false;
     }
-    console.info('done getting song from local'); 
-    console.info('about to getsongs from remote'); 
-    if (!await getSongs(rootTwoInput, 'remote') ) {
-        console.warn('exiting compareRoots method early.'); 
-        return false; 
+    console.info('done getting song from local');
+    console.info('about to getsongs from remote');
+    if (!await getSongs(rootTwoInput, 'remote')) {
+        console.warn('exiting compareRoots method early.');
+        return false;
     }
-    console.info('done getting song from remote'); 
+    console.info('done getting song from remote');
 
     function formatBytes(bytes, decimals = 2) {
         // from l2aelba at https://stackoverflow.com/a/18650828 
@@ -344,6 +345,34 @@ syncBtn.addEventListener('click', () => {
     }
     console.log('READY TO SYNC.');
     syncDevices();
+});
+
+
+// shut down app
+shutdownBtn.addEventListener('click', async () => {
+    console.log('attempting to shutdown app');
+    try {
+        // this is a promise
+        const response = await fetch(`http://127.0.0.1:${appPort}/shutdown`);
+        if (!response.ok) {  // throw early because something went wrong
+            console.warn('something went wrong in getSongs method.');
+            throw new Error('HTTP error: ' + response.status);
+        }
+
+        removeAllChildren(outputSect); 
+        removeAllChildren(errorSect); 
+        shutdownBtn.textContent = 'Shutting down...';  
+
+        // close window
+        new Promise(resolve => setTimeout(resolve, 1000)).then(() => { window.close(); });
+
+
+    } catch (error) {
+        console.error('Error shutting down app:', error);
+        removeAllChildren(errorSect);
+        putTextInParent(errorSect, 'Failed to shutdown app: ' + error.message + '\nIt may already be shutdown.');
+        return false;
+    }
 });
 
 

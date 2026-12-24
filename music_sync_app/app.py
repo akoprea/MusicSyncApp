@@ -9,7 +9,24 @@ import webbrowser
 import shutil
 from time import time as the_time
 import traceback
-from threading import Timer 
+from threading import Thread, Timer
+import os
+import signal
+
+
+class FlaskServer(Thread):
+
+    def __init__(self):
+        super().__init__(daemon=True)
+
+    def run(self):
+        app.run(
+            host='127.0.0.1',
+            port=9949,
+            debug=False,
+            use_reloader=False,
+            threaded=True
+        )
 
 
 app = Flask(__name__)
@@ -23,6 +40,23 @@ def api_host():
 @app.route("/ping", methods=['GET'])
 def api_ping():
     return jsonify({'message':'The app is running.'}), 200
+
+def shutdown_app():
+    os.kill(os.getpid(), signal.SIGINT) # attempt to kill python process
+    return
+
+@app.route("/shutdown", methods=["GET"])
+def api_shutdown():
+    Timer(
+        1, 
+        shutdown_app
+    ).start() # start timer to shutdown app
+
+    print(app.send_static_file('style.css'))
+
+    return jsonify({
+        'message': 'App is shutting down.'
+    }), 200 # this message may not have time to reach the browser before the app terminates
 
 @app.route("/get-songs", methods=['GET'])
 def api_get_song_data():
@@ -272,6 +306,10 @@ def main():
     print('Cache database EXISTS.' if CACHE_DB.is_file() else 'Cache database DOES NOT EXIST.')
     initCache()
     
+    # start server
+    server = FlaskServer()
+    server.start()
+    
     # Open frontend site page
     global frontend_url
     frontend_url = Path(BASE_DIR / "index.html").as_uri()
@@ -279,11 +317,11 @@ def main():
     
     print(f"{CACHE_DB=}\n{frontend_url=}")
     
-    app.run(
-        debug=False, 
-        host='127.0.0.1', 
-        port=9949, 
-        ) # start flask app # debug=True
+    try:
+        server.join()
+    except KeyboardInterrupt:
+        print("Shutting down application...")
+    
     return "Main"
 
 if __name__ == "__main__":
