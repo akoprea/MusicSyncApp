@@ -6,9 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MUSIC SYNC APP</title>
 
-    <link rel="stylesheet" 
-        href="{{ url_for('static', filename='style.css') }}">
-    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
     <style>
         .hideme {
             display: none;
@@ -23,15 +22,18 @@
             color: red;
         }
     </style>
+
+
+
+
 </head>
 
 <body>
     <main>
         <h1>MUSIC SYNC API</h1>
         <p>
-            This page acts as the front-end of an API used to sync music and lyric files (.mp3, .flac, or .lrc) between
-            a
-            local device (like your computer) and a remote device (like an mp3 player).
+            This page acts as the front-end of an app used to sync music and lyric files (.mp3, .flac, or .lrc) between
+            a local device (like your computer) and a remote device (like an mp3 player).
         </p>
         <p>
             Enter the path to your music directory on this device in <code>Local Dir</code> and the path to the mp3
@@ -62,7 +64,9 @@
     </main>
 
     <footer>
-        <a target="_blank" href="https://github.com/akoprea/"><img src="https://img.shields.io/badge/Zac C-030303?style=for-the-badge&logo=github&logoColor=white" alt="Akoprea GitHub"></a>
+        <a target="_blank" href="https://github.com/akoprea/"><img
+                src="https://img.shields.io/badge/Zac C-030303?style=for-the-badge&logo=github&logoColor=white"
+                alt="Akoprea GitHub"></a>
     </footer>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
