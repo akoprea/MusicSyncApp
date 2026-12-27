@@ -33,7 +33,7 @@ pingApp();
 // elements
 let compareBtn = document.getElementById('compareBtn');
 let syncBtn = document.getElementById('syncBtn');
-let shutdownBtn = document.getElementById('shutdownBtn'); 
+let shutdownBtn = document.getElementById('shutdownBtn');
 
 let rootTwoInput = document.getElementById('rootTwoInput');
 let getRootTwoBtn = document.getElementById('getRootTwoBtn');
@@ -316,6 +316,38 @@ async function syncDevices() {
     compareBtn.removeAttribute("disabled");
 }
 
+async function shutdownApp() {
+    console.log('attempting to shutdown app');
+    try {
+        // this is a promise
+        const response = await fetch(
+            `http://127.0.0.1:${appPort}/shutdown`, {
+                // make post body
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: ''
+            });
+        if (!response.ok) {  // throw early because something went wrong
+            console.warn('something went wrong in shutdownApps method.');
+            throw new Error('HTTP error: ' + response.status);
+        }
+
+        removeAllChildren(outputSect);
+        removeAllChildren(errorSect);
+        shutdownBtn.textContent = 'Shutting down...';
+
+        // close window
+        new Promise(resolve => setTimeout(resolve, 1000)).then(() => { window.close(); });
+
+
+    } catch (error) {
+        console.error('Error shutting down app:', error);
+        removeAllChildren(errorSect);
+        putTextInParent(errorSect, 'Failed to shutdown app: ' + error.message + '\nIt may already be shutdown.');
+        return false;
+    }
+}
+
 
 
 compareBtn.addEventListener('click', () => {
@@ -347,34 +379,20 @@ syncBtn.addEventListener('click', () => {
     syncDevices();
 });
 
-
-// shut down app
+// shut down app when button clicked
 shutdownBtn.addEventListener('click', async () => {
-    console.log('attempting to shutdown app');
-    try {
-        // this is a promise
-        const response = await fetch(`http://127.0.0.1:${appPort}/shutdown`);
-        if (!response.ok) {  // throw early because something went wrong
-            console.warn('something went wrong in getSongs method.');
-            throw new Error('HTTP error: ' + response.status);
-        }
-
-        removeAllChildren(outputSect); 
-        removeAllChildren(errorSect); 
-        shutdownBtn.textContent = 'Shutting down...';  
-
-        // close window
-        new Promise(resolve => setTimeout(resolve, 1000)).then(() => { window.close(); });
-
-
-    } catch (error) {
-        console.error('Error shutting down app:', error);
-        removeAllChildren(errorSect);
-        putTextInParent(errorSect, 'Failed to shutdown app: ' + error.message + '\nIt may already be shutdown.');
-        return false;
-    }
+    console.log('shutdown button clicked');
+    shutdownApp();
 });
 
+// Shut down Flask when the page is closed or unloaded
+window.addEventListener('pagehide', function(event) {
+    console.log('Page is closing. Shutting down Flask...');
+
+    navigator.sendBeacon(
+        `http://127.0.0.1:${appPort}/shutdown`
+    );
+});
 
 
 // prevent page reloading

@@ -45,14 +45,12 @@ def shutdown_app():
     os.kill(os.getpid(), signal.SIGINT) # attempt to kill python process
     return
 
-@app.route("/shutdown", methods=["GET"])
+@app.route("/shutdown", methods=["POST"])
 def api_shutdown():
     Timer(
         1, 
         shutdown_app
     ).start() # start timer to shutdown app
-
-    print(app.send_static_file('style.css'))
 
     return jsonify({
         'message': 'The app is shutting down.'
@@ -164,9 +162,10 @@ def api_sync():
         try:
             Path(copy_plan[source_path]).parent.mkdir(parents=True, exist_ok=True) # create parent dirs of files
             shutil.copy2(source_path, copy_plan[source_path]) # copy the file WITH METADATA
+            print(f'\tSuccess: {source_path} -> {copy_plan[source_path]}') # print to console
         except:
             copy_failed[Path(source_path)] = Path(copy_plan[source_path]) # add these paths to failed list.
-            response_code = 207 # multi-status
+            response_code = 207 # multi-status meaning partial success / some failed
             print(traceback.format_exc()) # print Exception traceback
     
     return jsonify(
